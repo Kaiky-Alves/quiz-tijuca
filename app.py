@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template
 
 app = Flask(__name__)
 
@@ -15,35 +15,10 @@ perguntas = [
     {'texto': 'Qual é o nome do criado fiel de Gregório?', 'opcoes': ['Antônio', 'Figueiredo', 'Jacó', 'Beleza'], 'correta': 2},
 ]
 
-respostas = []
-
 
 @app.route('/')
 def index():
-    acertos = 0
-    for i in range(len(respostas)):
-        if respostas[i] == perguntas[i]['correta']:
-            acertos += 1
-
-    atual = len(respostas)
-    if atual < len(perguntas):
-        return render_template('index.html', pergunta=perguntas[atual], numero=atual + 1, total=len(perguntas), acertos=acertos)
-
-    return render_template('index.html', total=len(perguntas), acertos=acertos)
-
-
-@app.route('/responder', methods=['post'])
-def responder():
-    if len(respostas) < len(perguntas):
-        resposta = int(request.form['resposta'])
-        respostas.append(resposta)
-    return redirect(url_for('index'))
-
-
-@app.route('/reiniciar')
-def reiniciar():
-    respostas.clear()
-    return redirect(url_for('index'))
+    return render_template('index.html', perguntas=perguntas)
 
 
 if __name__ == '__main__':
