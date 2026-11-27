@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Girândola de Amores · Quiz</title>
+<title>Mysterio da Tijuca · Quiz</title>
 <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@400;600;700&family=Limelight&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#edeade;--ink:#2a2926;--dark:#3f3e3a;--lt:#fcfcf5;--b2:#666560;--b3:#90908a;--b4:#b7b7b0;--shadow:#2a2926;--ok:#4f7038;--no:#9a3f30;--veu:rgba(237,234,222,.30);--filtro:sepia(.5) contrast(1.05);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -81,6 +81,7 @@ li.rv.e b{color:var(--no)}
 .panel{border:2px solid var(--ink);background:var(--bg);color:var(--ink);padding:1.25rem;text-align:center}
 .row{display:grid;gap:1rem;grid-template-columns:1fr}
 @media(min-width:640px){.row.two{grid-template-columns:1fr 1fr}}
+.row .creditos{grid-column:1/-1;justify-self:center;width:min(100%,420px)}
 .hh{font-size:clamp(1.8rem,6vw,3rem);padding:1rem 1.5rem 1.5rem}
 .confete{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:4}
 .confete i{position:absolute;top:-1.5rem;width:.7rem;height:1.1rem;animation:cai linear forwards}
@@ -149,9 +150,16 @@ function filme(inner){return '<div class="card"><div class="spr"></div>'+inner+'
 function menu(){parar();confirmar=false;document.body.dataset.tela='menu';
 var total=stats.vitorias+stats.derrotas;
 var rec=total?'<br>Melhor placar: '+stats.melhorPlacar+'/'+Q.length+' · Maior sequência: '+stats.melhorSeq:'';
-app.innerHTML=filme('<div class="menu"><div class="eyebrow">Romance de Aluísio Azevedo</div><h1>Girândola de Amores</h1><div class="sub">Quiz de '+Q.length+' perguntas · '+LIMITE+' segundos cada<br>Vitória com '+MIN_VITORIA+' acertos ou mais'+rec+'</div></div>')+
+app.innerHTML=filme('<div class="menu"><div class="eyebrow">Romance de Aluísio Azevedo</div><h1>Mysterio da Tijuca</h1><div class="sub">Quiz de '+Q.length+' perguntas · '+LIMITE+' segundos cada<br>Vitória com '+MIN_VITORIA+' acertos ou mais'+rec+'</div></div>')+
 '<div class="row two"><button class="big pri" data-act="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4 20 12 7 20z"/></svg>Jogar</button>'+
-'<button class="big ghost" data-act="hist"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16v3H4zm0 6.5h16v3H4zM4 17h16v3H4z"/></svg>Histórico</button></div>'}
+'<button class="big ghost" data-act="hist"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16v3H4zm0 6.5h16v3H4zM4 17h16v3H4z"/></svg>Histórico</button>'+
+'<button class="big ghost creditos" data-act="grupo"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3.2 2.5-5 6-5s6 1.8 6 5v1H3zm12-4c3.8-.5 6 1.2 6 4v1h-4v-1c0-1.6-.7-3-2-4z"/></svg>Créditos</button></div>'}
+
+function grupo(){parar();document.body.dataset.tela='menu';
+app.innerHTML=filme('<div class="menu"><div class="eyebrow">Quem criou este quiz?</div><h1>Mysterio da Tijuca</h1><div class="sub">Criadores do projeto</div></div>')+
+'<div class="panel" style="display:grid;gap:1rem;text-align:center;margin:1rem 0;font-size:1.2rem;font-weight:700">'+
+'<div>Gabriel Queiróz</div><div>Kaiky Gabriel</div><div>Pedro Henrique</div><div>Pedro Otavio</div></div>'+
+'<button class="big pri" data-act="menu">Voltar ao menu</button>'}
 
 function start(){embaralharPerguntas();i=0;acertos=0;seq=0;melhorSeq=0;resp=[];pergunta()}
 
@@ -213,6 +221,7 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
 if(a==='play')start();
 else if(a==='menu')menu();
 else if(a==='hist'){confirmar=false;historico()}
+else if(a==='grupo')grupo();
 else if(a==='ans')responder(+b.dataset.k);
 else if(a==='clear'){if(confirmar){stats=vazio();salvar();confirmar=false}else confirmar=true;historico()}
 else if(a==='som'){som=!som;gravarLS('girandola-som',som?'on':'off');iconeSom();SOM.acerto()}
