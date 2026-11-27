@@ -102,6 +102,15 @@ li.rv.e b{color:var(--no)}
 <script>
 var RAW=[{"texto": "Quem escreveu o romance Girândola de Amores?", "opcoes": ["Machado de Assis", "Aluísio Azevedo", "José de Alencar", "Raul Pompeia"], "correta": 1}, {"texto": "Qual é o nome da noiva que espera o casamento no começo do livro?", "opcoes": ["Júlia", "Clorinda", "Olímpia", "Teresa"], "correta": 1}, {"texto": "Qual é o nome do noivo?", "opcoes": ["Jacó", "Portela", "Gregório", "Ludgero"], "correta": 2}, {"texto": "Em que cidade se passa a história?", "opcoes": ["São Paulo", "Lisboa", "Porto Alegre", "Rio de Janeiro"], "correta": 3}, {"texto": "O que acontece com o noivo no dia do casamento?", "opcoes": ["É raptado", "Viaja de navio", "Desiste por carta", "Fica doente em casa"], "correta": 0}, {"texto": "Em que bairro Gregório acorda depois de ser levado inconsciente?", "opcoes": ["Catumbi", "Rio Comprido", "Tijuca", "Botafogo"], "correta": 2}, {"texto": "Quem é a viúva da Tijuca que ama Gregório?", "opcoes": ["Olímpia", "Clorinda", "Júlia Guterres", "Matilde"], "correta": 2}, {"texto": "Qual é o título do vaidoso Portela, que adora falar de si?", "opcoes": ["Conde", "Barão", "Doutor", "Comendador"], "correta": 3}, {"texto": "Qual é o apelido do velho marinheiro leal ao capitão?", "opcoes": ["Tubarão", "Baleia", "Golfinho", "Polvo"], "correta": 0}, {"texto": "Qual é o nome do criado fiel de Gregório?", "opcoes": ["Antônio", "Figueiredo", "Jacó", "Beleza"], "correta": 2}];
 var Q=RAW.map(function(q){return{t:q.texto,o:q.opcoes,c:q.correta}});
+var ordemPerguntas=[];
+function embaralharPerguntas(){
+ordemPerguntas=Q.map(function(q){
+var opcoes=q.o.map(function(texto,n){return{text:texto,correta:n===q.c}});
+for(var k=opcoes.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1)),tmp=opcoes[k];opcoes[k]=opcoes[j];opcoes[j]=tmp}
+return{t:q.t,o:opcoes.map(function(x){return x.text}),c:opcoes.findIndex(function(x){return x.correta})};
+});
+for(var n=ordemPerguntas.length-1;n>0;n--){var j=Math.floor(Math.random()*(n+1)),tmp=ordemPerguntas[n];ordemPerguntas[n]=ordemPerguntas[j];ordemPerguntas[j]=tmp}
+}
 var KEY='girandola-quiz-v1',LIMITE=30,MIN_VITORIA=6;
 var app=document.getElementById('app');
 var tm,prox,ini,ultimo,i,acertos,seq,melhorSeq,resp,travado=false,confirmar=false;
@@ -144,9 +153,9 @@ app.innerHTML=filme('<div class="menu"><div class="eyebrow">Romance de Aluísio 
 '<div class="row two"><button class="big pri" data-act="play"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4 20 12 7 20z"/></svg>Jogar</button>'+
 '<button class="big ghost" data-act="hist"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16v3H4zm0 6.5h16v3H4zM4 17h16v3H4z"/></svg>Histórico</button></div>'}
 
-function start(){i=0;acertos=0;seq=0;melhorSeq=0;resp=[];pergunta()}
+function start(){embaralharPerguntas();i=0;acertos=0;seq=0;melhorSeq=0;resp=[];pergunta()}
 
-function pergunta(){parar();travado=false;document.body.dataset.tela='jogo';var q=Q[i];
+function pergunta(){parar();travado=false;document.body.dataset.tela='jogo';var q=ordemPerguntas[i];
 app.innerHTML='<div class="bar"><span class="badge d">Pergunta '+(i+1)+' de '+Q.length+'</span><span class="badge" id="ac">Acertos: '+acertos+'</span><span class="badge" id="sq">Sequência: '+seq+'</span><span class="badge" id="tm">'+LIMITE+'s</span></div>'+
 '<div class="tbar" id="tbar"><i id="tfill"></i></div>'+
 filme('<h1>'+esc(q.t)+'</h1>')+
@@ -160,7 +169,7 @@ var f=document.getElementById('tfill'),t=document.getElementById('tm'),b=documen
 if(f)f.style.width=(r/LIMITE*100)+'%';
 var s=Math.ceil(r);if(s!==ultimo){ultimo=s;if(t)t.textContent=s+'s';if(s<=5){if(t)t.className='badge warn';if(b)b.className='tbar warn';SOM.tick()}}}
 
-function marcar(k,ok){var q=Q[i],bs=document.querySelectorAll('#opts button');
+function marcar(k,ok){var q=ordemPerguntas[i],bs=document.querySelectorAll('#opts button');
 bs.forEach(function(b,n){b.disabled=true;b.classList.add(n===q.c?'ok':(n===k?'no':'off'))});
 var fb=document.getElementById('fb');
 if(fb){fb.className='fb '+(ok?'ok':'no');
@@ -169,7 +178,7 @@ var a=document.getElementById('ac'),s=document.getElementById('sq');
 if(a)a.textContent='Acertos: '+acertos;
 if(s){s.textContent='Sequência: '+seq;if(ok&&!RM){s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')}}}
 
-function responder(k){if(travado)return;travado=true;parar();var q=Q[i],ok=k===q.c;resp.push(k);
+function responder(k){if(travado)return;travado=true;parar();var q=ordemPerguntas[i],ok=k===q.c;resp.push(k);
 if(ok){acertos++;seq++;if(seq>melhorSeq)melhorSeq=seq;SOM.acerto()}else{seq=0;SOM.erro()}
 marcar(k,ok);
 prox=setTimeout(function(){i++;if(i<Q.length)pergunta();else fim()},ok?1100:1900)}
@@ -188,7 +197,7 @@ stats.sessoes.unshift({t:Date.now(),a:acertos,n:Q.length,v:venceu,s:melhorSeq});
 stats.sessoes=stats.sessoes.slice(0,50);salvar();
 var tags=(recP?'<span class="tag r">NOVO RECORDE DE ACERTOS</span>':'')+(recS?'<span class="tag r">NOVA MAIOR SEQUÊNCIA</span>':'');
 app.innerHTML='<div class="res '+(venceu?'ganha':'perde')+'">'+filme('<h1>'+(venceu?'Vitória!':'Derrota')+'</h1><div class="sub">Você acertou '+acertos+' de '+Q.length+'<br>Maior sequência: '+melhorSeq+'<br>'+(venceu?'Grande leitor de Aluísio Azevedo!':'Faltaram '+(MIN_VITORIA-acertos)+' acerto(s) para vencer.')+(tags?'<br>'+tags:'')+'</div>')+'</div>'+
-'<ul>'+Q.map(function(q,n){var ok=resp[n]===q.c;return '<li class="rv '+(ok?'c':'e')+'"><span><b>'+(ok?'✓':'✗')+'</b> '+esc(q.t)+'<small>'+(resp[n]===-1?'Tempo esgotado · ':'')+'Resposta: '+esc(q.o[q.c])+'</small></span></li>'}).join('')+'</ul>'+
+'<ul>'+ordemPerguntas.map(function(q,n){var ok=resp[n]===q.c;return '<li class="rv '+(ok?'c':'e')+'"><span><b>'+(ok?'✓':'✗')+'</b> '+esc(q.t)+'<small>'+(resp[n]===-1?'Tempo esgotado · ':'')+'Resposta: '+esc(q.o[q.c])+'</small></span></li>'}).join('')+'</ul>'+
 '<div class="row two"><button class="big pri" data-act="play">Jogar de novo</button><button class="big ghost" data-act="menu">Menu</button></div>';
 if(venceu){SOM.vitoria();confete()}else SOM.derrota()}
 
